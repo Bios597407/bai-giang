@@ -25,7 +25,9 @@ const GF = `uniform vec3 uG; uniform vec3 uMi; uniform vec3 uMa; uniform vec3 uB
 export const PAL_HOUSE = {exact: true, bg: '#ffffff', ground: '#f6f6f6', minor: '#ebebeb', major: '#dddddd', shadow: '#2f3744', env: '#eef0f3', envGround: '#d9dce1', sky: '#ffffff', hemiGround: '#d6d9de'};
 export function createStage({canvas, extent = 1.6, grid = 0.1, fade = 6, fov = 28, near = 0.02, far = 80, ao = {}, sunDir = [-0.35, 0.82, 0.45], pal = PAL_HOUSE}) {
   const P = pal;
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+  // preserveDrawingBuffer tắt: không gì đọc lại khung vẽ (chụp ảnh dùng Playwright), mà bật thì GPU điện thoại (kiến trúc ô)
+  // phải chép giữ nguyên khung hình mỗi lần vẽ, tốn băng thông bộ nhớ. Hình không đổi.
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
