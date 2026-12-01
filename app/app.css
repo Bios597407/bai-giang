@@ -206,6 +206,12 @@ main{padding-bottom:calc(100px + var(--sb))}
   opacity:0;transform:scale(.86);transition:opacity .16s,transform .34s var(--nhay)}
 .cu-menu.mo{opacity:1;transform:none}
 .cu-che{position:fixed;inset:0;z-index:59}
+/* Kiểm tra độ mượt (app/kiem-may.js) */
+html.km-khong-kinh *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.km-bang{position:fixed;z-index:80;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(8px + var(--st));padding:10px 14px;border-radius:14px;background:#1A1830;color:#fff;font:500 13px/1.4 var(--mono);pointer-events:none}
+.km-nut{margin-top:4px}
+.km-kq{display:flex;flex-direction:column;gap:10px}
+.km-kq pre{margin:0;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:var(--lg-rim);color:var(--mo2);font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;user-select:text}
 .cu-h{margin:6px 12px 4px;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mo)}
 .cu-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:transparent;color:#fff;font-size:15px;text-align:left}
 .cu-menu button+button{box-shadow:inset 0 .5px 0 rgba(255,255,255,.08)}

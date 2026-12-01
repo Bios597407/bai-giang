@@ -557,6 +557,13 @@
       else if (st.i >= n - 1) location.hash = '#/thu-vien';
       else send({ t: 'next' });
     });
+    // Kiểm tra độ mượt (app/kiem-may.js, nạp khi bấm)
+    $('km-nut').addEventListener('click', () => {
+      const go = () => window.SakKiem.chay();
+      if (window.SakKiem) return go();
+      const s = document.createElement('script'); s.src = 'kiem-may.js'; s.onload = go; document.head.appendChild(s);
+    });
+    $('km-chep').addEventListener('click', () => window.SakKiem && SakKiem.chep());
     $('hinh').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-hinh]'); if (!b) return;
       ghi(HINH_K, b.dataset.hinh === 'tu-dong' ? null : b.dataset.hinh); ghi(CHAM_K, null); renderHinh();
