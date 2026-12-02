@@ -2,7 +2,7 @@
 name: Kiểm tra
 on:
   push:
-    branches: [main]
+    branches: [main, ca-nhan]
   pull_request:
 permissions:
   contents: read

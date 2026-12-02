@@ -4,13 +4,14 @@
 name: Android
 on:
   push:
-    branches: [main]
+    # main là bản chia sẻ (GitHub Pages, APK android-thu); ca-nhan là nhánh phát triển (APK android-ca-nhan). docs/nhanh.md
+    branches: [main, ca-nhan]
     paths: ['app/**', 'shell/**', 'native/**', 'tools/build_native.py', 'tools/goi_bai.py', 'tools/build_app.py', 'tools/sri.py', 'tests/kiem_android.py', 'tests/kiem_android_canh.py', 'tests/cdp_android.py', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: android
+  group: android-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
   apk:
@@ -70,14 +71,16 @@ jobs:
             kiem-android/
             emulator.log
           if-no-files-found: ignore
-      - name: Đăng bản thử android-thu
+      - name: Đăng bản thử (main → android-thu, ca-nhan → android-ca-nhan)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete android-thu --yes --cleanup-tag 2>/dev/null || true
+          TAG=android-thu; TEN="App Android bản thử"
+          if [ "$GITHUB_REF_NAME" = "ca-nhan" ]; then TAG=android-ca-nhan; TEN="App Android nhánh cá nhân"; fi
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           # gắn tag vào đúng commit đã dựng trước rồi mới tạo bản phát hành: GitHub chặn token của workflow tạo bản phát hành trỏ
           # vào commit có sửa tệp workflow mà không còn ref nào trỏ tới (main đã đi tiếp), changelog GitHub 02/11/2023
-          git tag -f android-thu "$GITHUB_SHA" && git push -f origin refs/tags/android-thu
-          gh release create android-thu sang-an-khoai.apk --prerelease --verify-tag \
-            --title "App Android bản thử (${GITHUB_SHA::7})" \
+          git tag -f "$TAG" "$GITHUB_SHA" && git push -f origin "refs/tags/$TAG"
+          gh release create "$TAG" sang-an-khoai.apk --prerelease --verify-tag \
+            --title "$TEN (${GITHUB_SHA::7})" \
             --notes "Bản thử dựng tự động từ ${GITHUB_SHA::7}. Cài: tải tệp sang-an-khoai.apk trên điện thoại Android 7.0 trở lên, cho phép cài từ nguồn này. Ký bằng khoá debug: không dùng để phát hành. Xem docs/app-ke-hoach-moc.md mốc M4."
