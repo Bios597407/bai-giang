@@ -150,6 +150,51 @@ html,body{margin:0;background:#f4f5f7}
 }
 html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-size:24px}
 @media (prefers-reduced-motion:reduce){.cv-coach{animation:none}}
+.cv{gap:8px;padding:8px 12px 10px}
+.cv-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.cv-tabs::-webkit-scrollbar{display:none}
+.cv-tab{height:34px;padding:0 11px 0 4px;font-size:13px;flex:none;white-space:nowrap}
+.cv-tab b{width:26px;height:26px;font-size:12px}
+.cv-tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.cv-util{height:32px;padding:0 10px}
+.cv-prog i{width:60px}
+@media (max-width:1400px){.cv-tab:not(.on) span{display:none}.cv-tab:not(.on){padding:0 4px}.cv-util .lbl{display:none}.cv-prog span{display:none}}
+.cv-ph{flex-wrap:nowrap;padding:6px 10px;gap:6px;position:relative;min-height:46px}
+.cv-ph h3{flex:1;min-width:0;margin:0 0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.cv-ph>.cv-tg{flex:none;height:30px}
+.cv-pinh{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:1;font-size:12.5px;font-weight:600;color:#1e3a8a}
+.cv-pinh i{flex:none;width:20px;height:20px;border-radius:50%;background:#2563eb;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
+.cv-pinh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-vmenu{position:absolute;right:10px;top:44px;z-index:20;min-width:230px;padding:10px;border-radius:14px;background:#fff;border:1px solid #e2e5ea;box-shadow:0 18px 40px -16px rgba(16,24,40,.45);display:flex;flex-direction:column;gap:6px}
+.cv-vmenu .cv-tg{height:34px;width:100%;text-align:left;padding:0 12px}
+.cv-vmenu h5{margin:0 0 2px;font-size:11.5px;color:#64748b;letter-spacing:.04em;text-transform:uppercase}
+.cv-sw{padding:6px}
+.cv-leg{padding:5px 12px;gap:12px;flex-wrap:nowrap;overflow:hidden;font-size:11.5px;white-space:nowrap}
+.cv-guide{max-height:27svh;padding:10px 14px;gap:6px 16px}
+.cv-gt{font-size:17px;margin:2px 0 4px}
+.cv-gk{font-size:12px}
+.cv-nav{position:sticky;top:0;flex-direction:row;min-width:0;gap:6px;align-self:start}
+.cv-nav .cv-btn{min-height:38px;padding:0 14px}
+.cv-btn{min-height:38px;padding:0 14px;font-size:13.5px}
+.cv-acts{margin-top:6px}
+.cv-do{margin:2px 0 4px;padding:6px 10px;font-size:13.5px}
+.cv-more{margin:2px 0 4px}
+.cv-more summary{cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;padding:2px 0}
+.cv-more .cv-gb{font-size:13.5px;line-height:1.5;margin-top:4px}
+.cv-note{margin-top:6px;padding:7px 10px;font-size:13px;line-height:1.45}
+.cv-chip{height:30px;padding:0 10px;font-size:12.5px}
+.cv-ov.tl{left:8px;top:8px;right:8px;gap:5px}.cv-ov.tr{right:8px;bottom:8px;left:8px;gap:5px}
+.cv-pin{top:44px;left:8px}
+@media (max-width:1400px){.cv-chip .nm{display:none}}
+@media (min-width:1000px) and (max-height:780px){
+  .cv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tabs tabs tabs" "stage paper guide"}
+  .cv-guide{max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:space-between;padding:12px 14px 10px;overflow:auto}
+  .cv-nav{position:sticky;bottom:0;background:#fff;padding:8px 0 2px;margin-top:8px;border-top:1px solid #eef0f3;z-index:3}
+  .cv-nav .cv-btn{flex:1;justify-content:center}
+  .cv-gt{font-size:16px}
+  .cv-chs{gap:4px}.cv-ch{width:40px;height:44px;font-size:13px}
+  .cv-sl input[type=range]{width:120px}
+}
 ` + SHEET_CSS;
 
 const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
@@ -169,10 +214,10 @@ app.innerHTML = `
     <div class="cv-ph" id="ph"><h3>Bản vẽ kĩ thuật · A4</h3></div>
     <div class="cv-sw"><div class="cv-sb" id="sheet"></div></div>
     <div class="cv-leg" id="legBar">
-      <span data-tip="Đường bao hoặc cạnh nhìn thấy trực tiếp không bị che khuất"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#111827" stroke-width="2.4"/></svg>Nét liền đậm: cạnh thấy</span>
-      <span data-tip="Cạnh hoặc mặt lỗ nằm khuất phía sau vật thể theo hướng nhìn"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3"/></svg>Nét đứt: cạnh khuất</span>
-      <span data-tip="Đường trục tâm của lỗ trụ tròn hoặc trục đối xứng"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#b45309" stroke-width="1" stroke-dasharray="9 2 2 2"/></svg>Gạch chấm: đường tâm</span>
-      <span class="cv-pin2d" id="pin2d"></span>
+      <span data-tip="Đường bao hoặc cạnh nhìn thấy trực tiếp không bị che khuất"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#111827" stroke-width="2.4"/></svg>Nét liền: thấy</span>
+      <span data-tip="Cạnh hoặc mặt lỗ nằm khuất phía sau vật thể theo hướng nhìn"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3"/></svg>Nét đứt: khuất</span>
+      <span data-tip="Đường trục tâm của lỗ trụ tròn hoặc trục đối xứng"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#b45309" stroke-width="1" stroke-dasharray="9 2 2 2"/></svg>Gạch chấm: tâm</span>
+      
     </div>
   </section>
   <section class="cv-guide cv-card" id="guide" aria-live="polite"></section>
@@ -205,7 +250,7 @@ const S = {
   dimCh: {selectedIds: [...DIM_CHALLENGE.brokenPreset.on], variantOf: {...DIM_CHALLENGE.brokenPreset.variantOf}, audit: null},
   slicer: {data: null, progress: 0.45, playing: false, showSheet: true, source: 'cad'},
   arena: {host: null, state: null, player: null, roomCode: '', studentName: 'Học sinh 1', pack: [], idx: 0, score: 0, answered: {}},
-  tipsOn: true,
+  tipsOn: true, viewMenu: false,
   lowSpec: (() => {
     try {
       const saved = localStorage.getItem('cvg:lowspec');
@@ -499,18 +544,18 @@ function renderTabs() {
   $('cv').querySelector('.cv-tabs').innerHTML = CHANG.map((n, k) => `<button class="cv-tab ${k === c ? 'on' : ''} ${done(k) && k < 3 ? 'done' : ''}" data-tab="${k}" data-tip="Chuyển tới Chặng ${k + 1}: ${esc(n)}"><b>${done(k) && k < 3 && k !== c ? '✓' : k + 1}</b><span>${n}</span></button>`).join('')
     + `<div class="cv-tools">`
     + (nDone ? `<div class="cv-prog" data-tip="Số bài thử thách em đã vượt qua (${nDone}/12)"><span>${nDone}/12</span><i><s style="width:${(nDone / 12) * 100}%"></s></i></div>` : '')
-    + `<button class="cv-util ${S.tipsOn ? 'on' : ''}" data-a="toggleTips" data-tip="Bật/tắt nhãn chỉ dẫn ① ② và chú thích nổi khi rê chuột">💡 Gợi ý${S.tipsOn ? ': Bật' : ': Tắt'}</button>`
-    + `<button class="cv-util eco ${S.lowSpec ? 'on' : ''}" data-a="toggleEco" data-tip="Chế độ siêu nhẹ cho máy cấu hình yếu hoặc máy chiếu trường học (tắt bóng đổ nặng, giảm phân giải đệm)">⚡ Máy yếu${S.lowSpec ? ': Bật' : ''}</button>`
-    + `<button class="cv-util help" data-a="showHelp" data-tip="Mở bảng giải thích ký hiệu nét vẽ, màu mặt phẳng và lối tắt nhanh">❓ Chú giải</button>`
+    + `<button class="cv-util ${S.tipsOn ? 'on' : ''}" data-a="toggleTips" data-tip="Bật/tắt nhãn chỉ dẫn ① ② và chú thích nổi khi rê chuột">💡<span class="lbl"> Gợi ý${S.tipsOn ? ': Bật' : ': Tắt'}</span></button>`
+    + `<button class="cv-util eco ${S.lowSpec ? 'on' : ''}" data-a="toggleEco" data-tip="Chế độ siêu nhẹ cho máy cấu hình yếu hoặc máy chiếu trường học (tắt bóng đổ nặng, giảm phân giải đệm)">⚡<span class="lbl"> Máy yếu${S.lowSpec ? ': Bật' : ''}</span></button>`
+    + `<button class="cv-util help" data-a="showHelp" data-tip="Mở bảng giải thích ký hiệu nét vẽ, màu mặt phẳng và lối tắt nhanh">❓<span class="lbl"> Chú giải</span></button>`
     + `</div>`;
 }
 function renderOverlay() {
   const st = STEPS[S.step];
   const views = [
     ['hero', 'Toàn cảnh', '', 'Góc nhìn xiên thấy rõ cả 3 mặt phẳng P₁, P₂, P₃'],
-    ['front', 'Hướng A (Đứng)', COL.front, 'Đặt mắt nhìn thẳng từ trước tới vuông góc với P₁'],
-    ['top', 'Hướng B (Bằng)', COL.top, 'Đặt mắt nhìn thẳng từ trên xuống vuông góc với P₂'],
-    ['side', 'Hướng C (Cạnh)', COL.side, 'Đặt mắt nhìn thẳng từ trái sang vuông góc với P₃'],
+    ['front', 'Hướng A<span class="nm"> (Đứng)</span>', COL.front, 'Đặt mắt nhìn thẳng từ trước tới vuông góc với P₁'],
+    ['top', 'Hướng B<span class="nm"> (Bằng)</span>', COL.top, 'Đặt mắt nhìn thẳng từ trên xuống vuông góc với P₂'],
+    ['side', 'Hướng C<span class="nm"> (Cạnh)</span>', COL.side, 'Đặt mắt nhìn thẳng từ trái sang vuông góc với P₃'],
   ];
   $('ovL').innerHTML = views.map(([k, n, dot, tip]) => `<button class="cv-chip" data-view="${k}" data-tip="${tip}">${dot ? `<span class="dot" style="background:${dot}"></span>` : ''}${n}</button>`).join('')
     + `<button class="cv-chip ${S.unfoldGoal > 45 ? 'on' : ''}" data-a="unfold" data-tip="Mở phẳng mặt phẳng P₂ (xuống 90°) và P₃ (sang phải 90°) thành 1 mặt phẳng như tờ giấy A4">${S.unfoldGoal > 45 ? 'Gập hộp 3D' : 'Trải phẳng 90°'}</button>`;
@@ -528,7 +573,7 @@ function renderOverlay() {
 function renderPaperHead() {
   const st = STEPS[S.step];
   const tg = (k, n, on, tip) => `<button class="cv-tg ${on ? 'on' : ''}" data-tg="${k}" data-tip="${tip}">${n}</button>`;
-  const h = ['<h3>Bản vẽ kĩ thuật · A4</h3>'];
+  const h = [];
   if (!['suyluan', 'kichthuoc', 'in3d'].includes(st.id) && (st.id !== 'thuthach' || (S.chs && S.chs.c.type !== 'draw'))) {
     h.push(
       tg('dims', 'Kích thước', S.dims, 'Hiện/ẩn kích thước bao Dài, Rộng, Cao (mm) trên bản vẽ A4'),
@@ -546,7 +591,13 @@ function renderPaperHead() {
     h.push(`<button class="cv-tg ${S.axoMode === 'cab' ? 'on' : ''}" data-a="axoM:cab" data-tip="Hình chiếu trục đo xiên góc cân: mặt đứng 90°, chiều sâu nghiêng 45° co ngắn một nửa q = 0,5">Xiên q=0,5</button>`);
   }
   h.push(`<button class="cv-tg on" data-a="showQR" data-tip="Mở mã QR lớn để học sinh dùng điện thoại quét mở đề 3D hoặc vào Đấu trường">📱 Mã QR</button>`);
-  $('ph').innerHTML = h.join('');
+  const qrBtn = h.pop();
+  const infoP = STEP_PINS[st.id];
+  const titleP = S.tipsOn && infoP ? `<span class="cv-pinh"><i>2</i><span>${esc(infoP.p2d)}</span></span>` : '<h3>Bản vẽ kĩ thuật · A4</h3>';
+  $('ph').innerHTML = titleP
+    + (h.length ? `<button class="cv-tg ${S.viewMenu ? 'on' : ''}" data-a="viewMenu" data-tip="Chọn lớp hiển thị trên bản vẽ: kích thước, đường gióng, nét khuất, trục đo">🎛️ Hiển thị ▾</button>` : '')
+    + qrBtn
+    + (S.viewMenu && h.length ? `<div class="cv-vmenu"><h5>Lớp hiển thị trên bản vẽ</h5>${h.join('')}</div>` : '');
 }
 
 // ---------------------------------------------------------------- thẻ hướng dẫn
@@ -745,7 +796,7 @@ function renderGuide() {
     ? `<div class="cv-do"><b class="tag">👉 LÀM NGAY</b><span>${esc(STEP_PINS[st.id].doNow)}</span></div>`
     : '';
   const nav = `<div class="cv-nav">${S.step > 0 ? btn('prev', '← Bước trước') : ''}${S.step < STEPS.length - 1 && !/data-a="next"/.test(acts) ? btn('next', 'Bước sau →') : ''}</div>`;
-  $('guide').innerHTML = `<div><div class="cv-gk">${k}<em>Bước ${S.step + 1}/${STEPS.length}</em></div><div class="cv-gt">${t}</div>${doInfo}<div class="cv-gb">${b}</div>${extra}${acts ? `<div class="cv-acts">${acts}</div>` : ''}</div>${nav}`;
+  $('guide').innerHTML = `<div><div class="cv-gk">${k}<em>Bước ${S.step + 1}/${STEPS.length}</em></div><div class="cv-gt">${t}</div>${doInfo}${doInfo ? `<details class="cv-more"><summary>ℹ️ Giải thích thêm</summary><div class="cv-gb">${b}</div></details>` : `<div class="cv-gb">${b}</div>`}${extra}${acts ? `<div class="cv-acts">${acts}</div>` : ''}</div>${nav}`;
   renderPins();
 }
 
@@ -1685,6 +1736,7 @@ function act(a) {
     case 'closeQR': $('qrModal').classList.remove('on'); return;
     case 'copyQR': navigator.clipboard?.writeText($('qrModal').dataset.url || '').then(() => toast('Đã chép đường dẫn!', 'ok')); return;
     case 'showHelp': openHelpModal(); return;
+    case 'viewMenu': S.viewMenu = !S.viewMenu; renderPaperHead(); return;
     case 'closeHelp': $('helpModal').classList.remove('on'); return;
     case 'goStep': $('helpModal').classList.remove('on'); enter(stepIdx(arg)); return;
     case 'toggleTips':
@@ -1721,6 +1773,7 @@ function act(a) {
   renderOverlay(); renderGuide(); scene.dirty();
 }
 document.addEventListener('click', (e) => {
+  if (S.viewMenu && !e.target.closest('.cv-vmenu') && !e.target.closest('[data-a="viewMenu"]')) { S.viewMenu = false; renderPaperHead(); }
   const a = e.target.closest('[data-a]'); if (a && !a.disabled) { act(a.dataset.a); return; }
   const tab = e.target.closest('[data-tab]'); if (tab) { enter(firstOf(+tab.dataset.tab)); return; }
   const mv = e.target.closest('[data-model]'); if (mv) { S.cadId = mv.dataset.model; S.R = I3; scene.setCAD(CAD_BY_ID[S.cadId], prepOf(S.cadId), S.R); computeCAD(); enter(S.step); return; }
@@ -2074,7 +2127,7 @@ async function selfTest() {
     ok($('helpModal').classList.contains('on') && $('helpCard').textContent.includes('Nét liền đậm'), 'bảng Chú giải & Hướng dẫn nhanh mở đúng nội dung');
     act('closeHelp');
     enter(0);
-    ok($('guide').querySelector('.cv-do') && $('pin3d').textContent.length > 5 && $('pin2d').textContent.length > 5, 'hiển thị đầy đủ thanh LÀM NGAY và nhãn chỉ dẫn ① ②');
+    ok($('guide').querySelector('.cv-do') && $('pin3d').textContent.length > 5 && $('ph').textContent.length > 5, 'hiển thị đầy đủ thanh LÀM NGAY và nhãn chỉ dẫn ① ②');
   } catch (e) { ok(false, 'lỗi: ' + (e && e.stack || e)); }
   S.prog = JSON.parse(keep); saveProg();
   S.lowSpec = keepEco; scene.setLowSpec(keepEco);

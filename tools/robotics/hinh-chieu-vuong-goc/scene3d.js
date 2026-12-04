@@ -438,12 +438,12 @@ export function createScene3D(canvas) {
 
   // ---------------------------------------------------------------- camera
   const VIEWS = {
-    hero: {t: [0.005, 0.32, -0.01], az: -36, el: 22, d: 0.92},
-    front: {t: [0, 0.335, 0], az: 0, el: 2, d: 0.8},
-    top: {t: [0, 0.335, 0], az: 0, el: 86, d: 0.82},
-    side: {t: [0, 0.335, 0], az: -90, el: 2, d: 0.8},
+    hero: {t: [0.005, 0.32, -0.01], az: -36, el: 22, d: 0.8},
+    front: {t: [0, 0.335, 0], az: 0, el: 2, d: 0.7},
+    top: {t: [0, 0.335, 0], az: 0, el: 86, d: 0.72},
+    side: {t: [0, 0.335, 0], az: -90, el: 2, d: 0.7},
     flat: {t: [0.105, 0.23, -0.105], az: 0, el: 0, d: 1.3},
-    build: {t: [0, 0.32, 0], az: -32, el: 32, d: 0.62},
+    build: {t: [0, 0.32, 0], az: -32, el: 32, d: 0.55},
   };
   const cam = {t: [...VIEWS.hero.t], az: VIEWS.hero.az, el: VIEWS.hero.el, d: VIEWS.hero.d};
   let goal = null;
