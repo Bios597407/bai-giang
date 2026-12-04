@@ -449,7 +449,16 @@ export function createScene3D(canvas) {
   let goal = null;
   function setView(name) { const v = VIEWS[name]; if (!v) return; goal = {t: [...v.t], az: v.az, el: v.el, d: v.d}; dirty(); }
   function orbit(dx, dy) { goal = null; cam.az -= dx * 0.3; cam.el = Math.max(-10, Math.min(88, cam.el + dy * 0.3)); dirty(); }
-  function zoom(k) { goal = null; cam.d = Math.max(0.3, Math.min(2.2, cam.d * k)); dirty(); }
+  function zoom(k) { goal = null; cam.d = Math.max(0.16, Math.min(2.2, cam.d * k)); dirty(); }
+  // dịch tâm nhìn (mét) theo màn hình: kéo phải/xuống = vật đi theo tay
+  function pan(dx, dy) {
+    goal = null;
+    const a = cam.az * D2R, e = cam.el * D2R, s = cam.d * 0.0012;
+    const right = [Math.cos(a), 0, -Math.sin(a)], up = [-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)];
+    for (let i = 0; i < 3; i++) cam.t[i] += (-right[i] * dx + up[i] * dy) * s;
+    cam.t[1] = Math.max(0.1, Math.min(0.6, cam.t[1]));
+    dirty();
+  }
 
   // ---------------------------------------------------------------- khung hình
   let need = 2, size = {w: 0, h: 0}, lowSpec = false;
@@ -519,7 +528,7 @@ export function createScene3D(canvas) {
   }
 
   return {
-    st, vis, VIEWS, cam, frame, resize, dirty, setView, orbit, zoom, pick, rayToPlaneY, toScreen,
+    st, vis, VIEWS, cam, frame, resize, dirty, setView, orbit, zoom, pan, pick, rayToPlaneY, toScreen,
     setCAD, setCustomMesh, setMachined, setOrientation, setVoxels, setGhost, setDrawings, setPlaneHighlight, highlight3, setRayPoints, setBeamBox, setSolidVisible, setTutor, setSection3D, setPrint3D, setLowSpec,
     obj, orient, voxGroup,
     get mode() { return mode; }, get views() { return viewsNow; }, get lowSpec() { return lowSpec; },

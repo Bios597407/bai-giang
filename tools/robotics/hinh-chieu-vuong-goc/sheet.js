@@ -18,6 +18,27 @@ export function createSheet(host, cb = {}) {
 
   const st = {spec: null, L: null, draw: [], multi: {front: [], top: [], side: []}, tool: 'v', drag: null, fb: null, hoverLine: null, tapLine: null};
 
+  // ---------------------------------------------------------------- zoom & di chuyển tờ A4 (thông qua viewBox)
+  const view = {k: 1, cx: 148.5, cy: 105, pan: null, ptrs: new Map(), pinch: null};
+  const KMAX = 10;
+  function applyView() {
+    const w = 297 / view.k, h = 210 / view.k;
+    view.cx = Math.max(w / 2, Math.min(297 - w / 2, view.cx));
+    view.cy = Math.max(h / 2, Math.min(210 - h / 2, view.cy));
+    if (view.k === 1) svg.setAttribute('viewBox', '0 0 297 210');
+    else svg.setAttribute('viewBox', `${(view.cx - w / 2).toFixed(3)} ${(view.cy - h / 2).toFixed(3)} ${w.toFixed(3)} ${h.toFixed(3)}`);
+    cb.onZoom?.(view.k);
+  }
+  function zoomAt(f, X, Y) { // giữ điểm (X, Y) của tờ giấy đứng yên dưới con trỏ
+    const k0 = view.k, k1 = Math.max(1, Math.min(KMAX, k0 * f));
+    if (k1 === k0) return;
+    const w0 = 297 / k0, h0 = 210 / k0, x0 = view.cx - w0 / 2, y0 = view.cy - h0 / 2;
+    const fx = (X - x0) / w0, fy = (Y - y0) / h0, w1 = 297 / k1, h1 = 210 / k1;
+    view.k = k1; view.cx = X - fx * w1 + w1 / 2; view.cy = Y - fy * h1 + h1 / 2;
+    applyView();
+  }
+  function resetZoom() { view.k = 1; view.cx = 148.5; view.cy = 105; applyView(); }
+
   // ---------------------------------------------------------------- bố trí
   function layout(bb) {
     const L = bb.max[0] - bb.min[0], H = bb.max[1] - bb.min[1], W = bb.max[2] - bb.min[2];
@@ -478,6 +499,7 @@ export function createSheet(host, cb = {}) {
     return null;
   }
   svg.addEventListener('pointermove', (e) => {
+    if (view.pan || view.pinch) return;
     const [X, Y] = toSheet(e);
     if (st.drag) {
       cb.onTip?.(null);
@@ -504,17 +526,60 @@ export function createSheet(host, cb = {}) {
       const arr = sp.multiGrid ? st.multi[v] : st.draw;
       const si = segAt(X, Y, v);
       if (st.tool === 'erase' || (d > 3.2 && si >= 0)) {
-        if (si >= 0) { arr.splice(si, 1); drawStudent(); sp.multiGrid ? cb.onMultiDraw?.(st.multi) : cb.onDraw?.(st.draw); }
+        e.__used = true; if (si >= 0) { arr.splice(si, 1); drawStudent(); sp.multiGrid ? cb.onMultiDraw?.(st.multi) : cb.onDraw?.(st.draw); }
         return;
       }
-      if (d <= 3.2 * Math.max(1, st.L.s)) { st.drag = {from: g, to: g, moved: false, si, v}; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+      if (d <= 3.2 * Math.max(1, st.L.s)) { e.__used = true; st.drag = {from: g, to: g, moved: false, si, v}; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
       return;
     }
     const dimEl = e.target.closest && e.target.closest('[data-dim]');
-    if (dimEl) { cb.onDimClick?.(dimEl.dataset.dim); e.preventDefault(); return; }
+    if (dimEl) { e.__used = true; cb.onDimClick?.(dimEl.dataset.dim); e.preventDefault(); return; }
     const h = hitLine(e);
-    if (h) { cb.onTap?.(h); e.preventDefault(); }
+    if (h) { e.__used = true; cb.onTap?.(h); e.preventDefault(); }
   });
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const [X, Y] = toSheet(e);
+    zoomAt(Math.exp(-e.deltaY * 0.0016), X, Y);
+  }, {passive: false});
+  svg.addEventListener('dblclick', () => resetZoom());
+  const unitsPerPx = () => (297 / view.k) / Math.max(1, svg.getBoundingClientRect().width);
+  svg.addEventListener('pointerdown', (e) => {
+    view.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (view.ptrs.size === 2) { // chụm hai ngón
+      st.drag = null; view.pan = null;
+      const [a, b] = [...view.ptrs.values()];
+      view.pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k: view.k};
+      return;
+    }
+    if (e.__used && e.button !== 1) return;
+    if (view.k <= 1 && e.button !== 1 && !e.shiftKey) return;
+    view.pan = {x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy};
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (view.ptrs.has(e.pointerId)) view.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (view.pinch && view.ptrs.size >= 2) {
+      const [a, b] = [...view.ptrs.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+      const [X, Y] = toSheet({clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2});
+      zoomAt(Math.max(1, Math.min(KMAX, view.pinch.k * d / view.pinch.d)) / view.k, X, Y);
+      return;
+    }
+    if (view.pan) {
+      const u = unitsPerPx();
+      view.cx = view.pan.cx - (e.clientX - view.pan.x) * u;
+      view.cy = view.pan.cy - (e.clientY - view.pan.y) * u;
+      applyView();
+    }
+  });
+  const endPtr = (e) => {
+    view.ptrs.delete(e.pointerId);
+    if (view.ptrs.size < 2) view.pinch = null;
+    view.pan = null;
+  };
+  svg.addEventListener('pointerup', endPtr);
+  svg.addEventListener('pointercancel', endPtr);
   svg.addEventListener('pointerup', () => {
     const d = st.drag;
     if (!d) return;
@@ -545,6 +610,9 @@ export function createSheet(host, cb = {}) {
     clearMultiDrawing() { st.multi = {front: [], top: [], side: []}; drawStudent(); },
     setFeedback(fb) { st.fb = fb; drawFeedback(); },
     get layout() { return st.L; },
+    zoomBy(f) { zoomAt(f, view.cx, view.cy); },
+    resetZoom,
+    get zoom() { return view.k; },
   };
 }
 

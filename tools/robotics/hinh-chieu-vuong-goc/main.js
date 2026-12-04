@@ -158,7 +158,7 @@ html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-s
 .cv-tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
 .cv-util{height:32px;padding:0 10px}
 .cv-prog i{width:60px}
-@media (max-width:1400px){.cv-tab:not(.on) span{display:none}.cv-tab:not(.on){padding:0 4px}.cv-util .lbl{display:none}.cv-prog span{display:none}}
+@media (max-width:1600px){.cv-tab:not(.on) span{display:none}.cv-tab:not(.on){padding:0 4px}.cv-util .lbl{display:none}.cv-prog span{display:none}}
 .cv-ph{flex-wrap:nowrap;padding:6px 10px;gap:6px;position:relative;min-height:46px}
 .cv-ph h3{flex:1;min-width:0;margin:0 0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
 .cv-ph>.cv-tg{flex:none;height:30px}
@@ -186,6 +186,24 @@ html[data-chieu] .cv-gb{font-size:18px;color:#000}html[data-chieu] .cv-gt{font-s
 .cv-ov.tl{left:8px;top:8px;right:8px;gap:5px}.cv-ov.tr{right:8px;bottom:8px;left:8px;gap:5px}
 .cv-pin{top:44px;left:8px}
 @media (max-width:1400px){.cv-chip .nm{display:none}}
+.cv-sw{position:relative}
+.cv-zc{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
+.cv-zb{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.96);box-shadow:0 6px 16px -8px rgba(16,24,40,.45);font:700 17px/1 inherit;color:#16181d;cursor:pointer;display:grid;place-items:center}
+.cv-zb:hover{background:#eef2ff}.cv-zb.on{background:#16181d;color:#fff}
+.cv-zlab{font:700 11px inherit;text-align:center;color:#475569;background:rgba(255,255,255,.92);border-radius:8px;padding:2px 0}
+.cv-seg{display:inline-flex;border:1px solid #d9dde3;border-radius:999px;overflow:hidden;background:#fff;flex:none}
+.cv-seg button{height:30px;padding:0 10px;border:0;background:transparent;font:600 12px inherit;color:#334155;cursor:pointer;white-space:nowrap}
+.cv-seg button.on{background:#16181d;color:#fff}
+@media (min-width:901px){
+  .cv.l-3d{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "stage" "guide"}
+  .cv.l-3d .cv-paper{display:none}
+  .cv.l-a4{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "paper" "guide"}
+  .cv.l-a4 .cv-stage{display:none}
+}
+@media (min-width:1000px) and (max-height:780px){
+  #cv.l-3d{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"tabs tabs" "stage guide"}
+  #cv.l-a4{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"tabs tabs" "paper guide"}
+}
 @media (min-width:1000px) and (max-height:780px){
   .cv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tabs tabs tabs" "stage paper guide"}
   .cv-guide{max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:space-between;padding:12px 14px 10px;overflow:auto}
@@ -207,12 +225,13 @@ app.innerHTML = `
     <div class="cv-ov tl" id="ovL"></div>
     <div class="cv-ov tr" id="ovR"></div>
     <div class="cv-pin" id="pin3d"></div>
+    <div class="cv-zc" id="zc3d"></div>
     <div class="cv-coach" id="coach"></div>
     <div class="cv-toast" id="toast" role="status" aria-live="polite"></div>
   </section>
   <section class="cv-paper cv-card" aria-label="Bản vẽ kĩ thuật">
     <div class="cv-ph" id="ph"><h3>Bản vẽ kĩ thuật · A4</h3></div>
-    <div class="cv-sw"><div class="cv-sb" id="sheet"></div></div>
+    <div class="cv-sw"><div class="cv-sb" id="sheet"></div><div class="cv-zc" id="zcA4"></div></div>
     <div class="cv-leg" id="legBar">
       <span data-tip="Đường bao hoặc cạnh nhìn thấy trực tiếp không bị che khuất"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#111827" stroke-width="2.4"/></svg>Nét liền: thấy</span>
       <span data-tip="Cạnh hoặc mặt lỗ nằm khuất phía sau vật thể theo hướng nhìn"><svg viewBox="0 0 28 8"><line x1="1" y1="4" x2="27" y2="4" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 3"/></svg>Nét đứt: khuất</span>
@@ -250,7 +269,8 @@ const S = {
   dimCh: {selectedIds: [...DIM_CHALLENGE.brokenPreset.on], variantOf: {...DIM_CHALLENGE.brokenPreset.variantOf}, audit: null},
   slicer: {data: null, progress: 0.45, playing: false, showSheet: true, source: 'cad'},
   arena: {host: null, state: null, player: null, roomCode: '', studentName: 'Học sinh 1', pack: [], idx: 0, score: 0, answered: {}},
-  tipsOn: true, viewMenu: false,
+  tipsOn: true, viewMenu: false, pan3d: false,
+  layout: (() => { try { return localStorage.getItem('cvg:layout') || 'both'; } catch (e) { return 'both'; } })(),
   lowSpec: (() => {
     try {
       const saved = localStorage.getItem('cvg:lowspec');
@@ -272,6 +292,7 @@ const sheet = createSheet($('sheet'), {
   onTap: (h) => onSheetTap(h),
   onDimClick: (dimId) => toggleDimSlot(dimId),
   onTip: (msg, cx, cy) => showHoverTip(msg, cx, cy),
+  onZoom: () => { const l = $('zlabA4'); if (l) l.textContent = `${Math.round(sheet.zoom * 100)}%`; },
   onDraw: () => { if (S.chs) { S.chs.fb = null; S.chs.tutor = null; scene.setTutor(null); scene.highlight3(null); sheet.setFeedback(null); } },
   onMultiDraw: () => runReconstruct(),
 });
@@ -383,6 +404,7 @@ function enter(i, fromShell = false) {
   const st = STEPS[i];
   S.sel = null; S.focus = null; S.quiz = null; setCoach(null);
   if (st.id !== 'in3d') S.slicer.playing = false;
+  sheet.resetZoom();
   scene.highlight3(null); scene.setPlaneHighlight(null); scene.setGhost(null); scene.setTutor(null); scene.setSection3D(null); scene.setPrint3D(null);
   sheet.setFeedback(null);
   if (st.c <= 1 || st.id === 'trucdo' || st.id === 'tongket') {
@@ -451,6 +473,40 @@ function enter(i, fromShell = false) {
 }
 
 // ---------------------------------------------------------------- chỉ dẫn thao tác 1 dòng & nhãn ① ② chống rối cho từng bước
+// ---- bố cục (3D lớn | cả hai | A4 lớn) và điều khiển zoom
+function layoutSeg() {
+  const b = (k, n, tip) => `<button class="${S.layout === k ? 'on' : ''}" data-a="layout:${k}" data-tip="${tip}">${n}</button>`;
+  return `<span class="cv-seg" role="group" aria-label="Bố cục màn hình">${b('3d', '3D', 'Phóng cảnh 3D ra cả màn hình, ẩn tờ A4')}${b('both', '3D + A4', 'Xem cả cảnh 3D và tờ A4 cạnh nhau')}${b('a4', 'A4', 'Phóng tờ A4 ra cả màn hình, ẩn cảnh 3D')}</span>`;
+}
+function applyLayoutClass() {
+  const el = $('cv');
+  el.classList.toggle('l-3d', S.layout === '3d');
+  el.classList.toggle('l-a4', S.layout === 'a4');
+}
+function setLayout(k) {
+  S.layout = k;
+  try { localStorage.setItem('cvg:layout', k); } catch (e) { /* bỏ qua */ }
+  applyLayoutClass();
+  renderTabs(); renderZoomCtl(); scene.dirty();
+}
+function renderZoomCtl() {
+  const zb = (a, ico, tip, on = '') => `<button class="cv-zb ${on}" data-a="${a}" data-tip="${tip}" aria-label="${tip}">${ico}</button>`;
+  const z3 = $('zc3d'), zA = $('zcA4');
+  if (z3) {
+    z3.innerHTML = zb('z3:in', '＋', 'Phóng to cảnh 3D (hoặc lăn chuột)')
+      + zb('z3:out', '－', 'Thu nhỏ cảnh 3D')
+      + zb('z3:fit', '⟲', 'Về khung nhìn vừa vặn ban đầu')
+      + zb('z3:pan', '✋', 'Bật/tắt chế độ kéo để dịch cảnh (giữ chuột giữa hoặc phím Alt cũng được)', S.pan3d ? 'on' : '')
+      + zb(`layout:${S.layout === '3d' ? 'both' : '3d'}`, S.layout === '3d' ? '⤡' : '⛶', S.layout === '3d' ? 'Thu nhỏ về bố cục cả hai (phím Esc)' : 'Phóng cảnh 3D ra cả màn hình');
+  }
+  if (zA) {
+    zA.innerHTML = zb('sz:in', '＋', 'Phóng to tờ A4 (hoặc lăn chuột, chụm 2 ngón)')
+      + `<div class="cv-zlab" id="zlabA4">${Math.round(sheet.zoom * 100)}%</div>`
+      + zb('sz:out', '－', 'Thu nhỏ tờ A4')
+      + zb('sz:fit', '⟲', 'Về vừa khung (hoặc bấm đúp vào tờ giấy). Khi đã zoom: kéo nền để di chuyển')
+      + zb(`layout:${S.layout === 'a4' ? 'both' : 'a4'}`, S.layout === 'a4' ? '⤡' : '⛶', S.layout === 'a4' ? 'Thu nhỏ về bố cục cả hai (phím Esc)' : 'Phóng tờ A4 ra cả màn hình');
+  }
+}
 const STEP_PINS = {
   hop:       {doNow: 'Nhấn giữ chuột trên khung 3D bên trái kéo qua lại để xoay quan sát vật và 3 mặt phẳng P₁, P₂, P₃.', p3d: 'Kéo chuột để xoay · Lăn chuột phóng to', p2d: 'Tờ A4 sẽ hiện hình chiếu ở bước tiếp theo'},
   chieu:     {doNow: 'Bấm lần lượt 3 nút "Đèn A", "Đèn B", "Đèn C" bên dưới để chiếu tia vuông góc lên 3 mặt phẳng.', p3d: 'Xem chùm tia chiếu vuông góc chạy vào P₁, P₂, P₃', p2d: 'Hình chiếu Đứng, Bằng, Cạnh hiện dần khi bật đèn'},
@@ -542,7 +598,7 @@ function renderTabs() {
   const done = (k) => STEPS.filter((s) => s.c === k).every((s) => S.visited.has(STEPS.indexOf(s)));
   const nDone = CHALLENGES.filter((x) => S.prog[x.id]).length;
   $('cv').querySelector('.cv-tabs').innerHTML = CHANG.map((n, k) => `<button class="cv-tab ${k === c ? 'on' : ''} ${done(k) && k < 3 ? 'done' : ''}" data-tab="${k}" data-tip="Chuyển tới Chặng ${k + 1}: ${esc(n)}"><b>${done(k) && k < 3 && k !== c ? '✓' : k + 1}</b><span>${n}</span></button>`).join('')
-    + `<div class="cv-tools">`
+    + `<div class="cv-tools">${layoutSeg()}`
     + (nDone ? `<div class="cv-prog" data-tip="Số bài thử thách em đã vượt qua (${nDone}/12)"><span>${nDone}/12</span><i><s style="width:${(nDone / 12) * 100}%"></s></i></div>` : '')
     + `<button class="cv-util ${S.tipsOn ? 'on' : ''}" data-a="toggleTips" data-tip="Bật/tắt nhãn chỉ dẫn ① ② và chú thích nổi khi rê chuột">💡<span class="lbl"> Gợi ý${S.tipsOn ? ': Bật' : ': Tắt'}</span></button>`
     + `<button class="cv-util eco ${S.lowSpec ? 'on' : ''}" data-a="toggleEco" data-tip="Chế độ siêu nhẹ cho máy cấu hình yếu hoặc máy chiếu trường học (tắt bóng đổ nặng, giảm phân giải đệm)">⚡<span class="lbl"> Máy yếu${S.lowSpec ? ': Bật' : ''}</span></button>`
@@ -568,6 +624,7 @@ function renderOverlay() {
     r.push(`<button class="cv-chip ${S.rays ? 'on' : ''}" data-a="rays" data-tip="Hiện/ẩn các tia chiếu vuông góc nối từ đỉnh vật thể vào mặt phẳng chiếu">Tia chiếu</button>`);
   }
   $('ovR').innerHTML = r.join('');
+  renderZoomCtl();
   renderPins();
 }
 function renderPaperHead() {
@@ -1737,6 +1794,16 @@ function act(a) {
     case 'copyQR': navigator.clipboard?.writeText($('qrModal').dataset.url || '').then(() => toast('Đã chép đường dẫn!', 'ok')); return;
     case 'showHelp': openHelpModal(); return;
     case 'viewMenu': S.viewMenu = !S.viewMenu; renderPaperHead(); return;
+    case 'layout': setLayout(arg); return;
+    case 'sz':
+      if (arg === 'in') sheet.zoomBy(1.4); else if (arg === 'out') sheet.zoomBy(1 / 1.4); else sheet.resetZoom();
+      return;
+    case 'z3':
+      if (arg === 'in') scene.zoom(0.78);
+      else if (arg === 'out') scene.zoom(1.28);
+      else if (arg === 'fit') scene.setView(S.unfoldGoal > 45 ? 'flat' : (building() ? 'build' : 'hero'));
+      else if (arg === 'pan') { S.pan3d = !S.pan3d; renderZoomCtl(); }
+      return;
     case 'closeHelp': $('helpModal').classList.remove('on'); return;
     case 'goStep': $('helpModal').classList.remove('on'); enter(stepIdx(arg)); return;
     case 'toggleTips':
@@ -1828,6 +1895,7 @@ addEventListener('drop', (e) => {
   } else toast('Chỉ hỗ trợ file 3D (.stl, .obj, .glb) hoặc file ảnh', 'bad');
 });
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if ($('helpModal')?.classList.contains('on')) $('helpModal').classList.remove('on'); else if (S.layout !== 'both') setLayout('both'); }
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if ((e.key === 'z' || e.key === 'Z') && building() && !e.ctrlKey) act('undo');
 });
@@ -1878,8 +1946,10 @@ canvas.addEventListener('pointerdown', (e) => {
   showHoverTip(null);
   canvas.setPointerCapture(e.pointerId);
   const hit = scene.pick(e.clientX, e.clientY);
-  const plane = hit && (hit.part === 'p2' || hit.part === 'p3') && STEPS[S.step].c !== 3 ? hit.part : null;
-  drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, plane, u0: S.unfold, shift: e.shiftKey || e.button === 2};
+  const panning = S.pan3d || e.button === 1 || e.altKey;
+  if (e.button === 1) e.preventDefault();
+  const plane = !panning && hit && (hit.part === 'p2' || hit.part === 'p3') && STEPS[S.step].c !== 3 ? hit.part : null;
+  drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, plane, panning, u0: S.unfold, shift: e.shiftKey || e.button === 2};
   if (!plane) canvas.classList.add('drag');
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -1891,7 +1961,7 @@ canvas.addEventListener('pointermove', (e) => {
       S.unfold = S.unfoldGoal = Math.max(0, Math.min(90, drag.u0 + d * 0.45));
       setCoach(null);
       if (STEPS[S.step].id === 'trai') renderGuide();
-    } else if (drag.moved) scene.orbit(dx, dy);
+    } else if (drag.moved) { if (drag.panning) scene.pan(dx, dy); else scene.orbit(dx, dy); }
     drag.x = e.clientX; drag.y = e.clientY;
     return;
   }
@@ -1915,7 +1985,7 @@ canvas.addEventListener('pointerup', (e) => {
     renderOverlay(); renderGuide();
     return;
   }
-  if (d.moved) return;
+  if (d.moved || d.panning) return;
   // chạm (không kéo)
   const hit = scene.pick(e.clientX, e.clientY);
   const id = STEPS[S.step].id;
@@ -1994,6 +2064,7 @@ if (q.has('de')) {
   }
 }
 if (q.has('thu')) S.ch = Math.max(0, Math.min(11, +q.get('thu') - 1));
+applyLayoutClass();
 enter(startStep, true);
 if (q.has('phong')) {
   startArenaPlayer(q.get('phong'), q.get('ten') || 'Học sinh');
@@ -2126,6 +2197,15 @@ async function selfTest() {
     act('showHelp');
     ok($('helpModal').classList.contains('on') && $('helpCard').textContent.includes('Nét liền đậm'), 'bảng Chú giải & Hướng dẫn nhanh mở đúng nội dung');
     act('closeHelp');
+    sheet.resetZoom(); act('sz:in'); act('sz:in');
+    ok(sheet.zoom > 1.9 && sheet.svg.getAttribute('viewBox') !== '0 0 297 210', `tờ A4 zoom được (${Math.round(sheet.zoom * 100)}%)`);
+    act('sz:fit');
+    ok(sheet.zoom === 1 && sheet.svg.getAttribute('viewBox') === '0 0 297 210', 'tờ A4: nút Vừa khung về 100%');
+    const d3 = scene.cam.d; act('z3:in');
+    ok(scene.cam.d < d3, 'cảnh 3D: nút phóng to hoạt động'); act('z3:fit');
+    act('layout:a4'); ok($('cv').classList.contains('l-a4'), 'bố cục A4 lớn');
+    act('layout:3d'); ok($('cv').classList.contains('l-3d'), 'bố cục 3D lớn');
+    act('layout:both'); ok(!$('cv').classList.contains('l-3d') && !$('cv').classList.contains('l-a4'), 'bố cục cả hai');
     enter(0);
     ok($('guide').querySelector('.cv-do') && $('pin3d').textContent.length > 5 && $('ph').textContent.length > 5, 'hiển thị đầy đủ thanh LÀM NGAY và nhãn chỉ dẫn ① ②');
   } catch (e) { ok(false, 'lỗi: ' + (e && e.stack || e)); }
